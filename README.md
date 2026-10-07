@@ -65,4 +65,4 @@ Zenodo. https://doi.org/10.5281/zenodo.23023088
 
 ## License
 
-To be decided by the author before the first public release.
+MIT for the code in this repository. See `LICENSE`. The paper is distributed under the terms of its Zenodo record.
