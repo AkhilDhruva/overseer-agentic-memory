@@ -1,0 +1,50 @@
+
+======================================================================
+PROBE 1 — canonical composition is ACTUALLY canonical (order/bracketing/dict-order independent)
+======================================================================
+  [PASS] 5000 random orders+bracketings -> 1 anchor  distinct=1
+  [PASS] hash input is the SORTED leaf set (canonical form)  bytes[:80]=b'{"kind":"concept","label":"C","leaves":["2dc0c775f55de6dd0d4e5b984d4e4bc2b85409f'
+
+======================================================================
+PROBE 2 — gap-preservation: occupancy keeps gaps; hull is derived & NOT the identity
+======================================================================
+  [PASS] occupancy() retains disjoint [0,3),[5,8) (gap NOT filled)  occ=[(0, 3), (5, 8)]
+  [PASS] summary() IS a hull that fills the gap (so it must NOT be identity)  summary=(0,8)
+  [PASS] identity = leaf set (anchor stable, hull never feeds it)  
+  [PASS] 3 recurring/disjoint spans all survive  [(0, 2), (10, 12), (20, 22)]
+
+======================================================================
+PROBE 3 — CID computed over canonical form (changing a leaf changes anchor; reordering does not)
+======================================================================
+  [PASS] reordered leaves -> SAME anchor  
+  [PASS] one leaf changed -> DIFFERENT anchor  
+  [PASS] different label -> different anchor (intensional component)  
+
+======================================================================
+PROBE 4 — bitemporal independence (CLAIM: valid-time and transaction-time are separate axes)
+======================================================================
+  [MISMATCH] Version stores an independent transaction/ingestion-time axis  Version fields=['d', 'content', 'valid_from', 'valid_to', 'anchor']
+  [MISMATCH] late-arriving past-valid fact does NOT corrupt as_of/order  _starts=[10.0, 20.0, 5.0] sorted=False as_of(15)=v1
+
+======================================================================
+PROBE 5 — exact source recovery (trace returns the precise set, not a neighborhood)
+======================================================================
+  [PASS] trace(root) == exact leaf-anchor set (P=R=1.0)  |traced|=20 |expected|=20 extra=0 missing=0
+
+======================================================================
+PHASE 1 SUMMARY
+======================================================================
+  PASS     P1_one_anchor
+  PASS     P1_hash_over_sorted
+  PASS     P2_occ_keeps_gap
+  PASS     P2_hull_fills
+  PASS     P2_identity_is_leaves
+  PASS     P2_recurring
+  PASS     P3_reorder_same
+  PASS     P3_change_diff
+  PASS     P3_label_matters
+  MISMATCH P4_two_axes_exist
+  MISMATCH P4_late_arrival_safe
+  PASS     P5_exact
+
+  10/12 probes PASS

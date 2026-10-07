@@ -1,0 +1,6 @@
+MUTATION SANITY CHECK
+  [OK] M1_tamper_test_catches_constant_hash: mutant is caught = True
+  [OK] M2_T1_test_catches_order_sensitivity: mutant is caught = True
+  [control] real impl passes tamper=True, T1=True (both must be True)
+
+  tests are NON-VACUOUS (catch injected bugs) and pass on real code

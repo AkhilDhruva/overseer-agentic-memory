@@ -1,0 +1,495 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\op}{\ensuremath{\oplus}}
+\newcommand{\sha}[1]{{\footnotesize\texttt{#1}}}
+
+\title{\textbf{The Provenance Spine:\\ Verifiable Composition for Auditable Agent Memory}}
+\author{Akhil Reddy Gaddam\\ \textit{Independent Researcher}\\
+  \texttt{druva.akhil@gmail.com}\thanks{Corresponding author.}}
+\date{June 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An AI agent that accumulates knowledge over time needs a memory whose conclusions can be
+\emph{proven}: any high-level summary should trace to an exact, canonical set of sources, and the
+record should be tamper-evident and reconstructible at any past moment. We present the
+\textbf{Provenance Spine}, a single engine that fuses three capabilities normally drawn from three
+separate fields --- decomposition-grounded signatures (Leg~A, randomized SVD), a canonical
+composition algebra (Leg~B, a free join-semilattice over source sets), and Merkle content-addressing
+at every scale (Leg~C) --- over an append-only, bitemporal log. The contribution is deliberately
+narrow and honest: it is a \emph{systems and representation} result, not a learning one. We claim
+exactly two things as novel: (i)~the \emph{fusion} of the three legs into one auditable substrate,
+and (ii)~the \emph{$B{\to}C$ dependency} --- that a provably canonical composition is the
+load-bearing condition for content-addressing \emph{derived summaries}, not just stored bytes:
+\emph{necessary} for a stable, de-duplicating summary address, and sufficient by construction only
+modulo the collision-resistance of the hash.
+Everything else --- order-invariant aggregation, exact source-traceability, temporal
+gap-preservation, and bitemporal auditability --- we concede as inherited and cite to primary
+sources. The $B{\to}C$ dependency is demonstrated empirically by an ablation in which the same
+concept composed in $10{,}000$ random orders (and as many random bracketings) collapses to one
+content address under the canonical algebra and explodes to $10{,}000$ distinct addresses without
+it; it is labeled \textsc{measured
+(strong)}, not proven, because its distinguishing half is conditional on the collision-resistance of
+the hash. We report structural guarantees and a full-scale evaluation (full ICEWS14, $90{,}730$
+quadruples; a GDELT subset, $1{,}877{,}600$ quadruples) under a pinned numerical stack, and a
+machine-checked analysis in which Z3 refused to certify the central result as a theorem, while a
+Lean~4 proof discharges its serialization-injectivity fragment --- leaving the collision-resistance
+of the hash as the sole remaining assumption of the distinguishing half.
+\end{abstract}
+
+\section{Introduction}
+Large-language-model agents increasingly maintain long-lived memory: they read sources, distil them
+into concepts, compose concepts into higher-level abstractions, and later must answer where a belief
+came from. Three properties make such memory trustworthy. It should be \emph{grounded} (the unit of
+knowledge is derived from data, not hand-set), \emph{composable} (concepts roll up consistently,
+independent of the order facts arrived), and \emph{auditable} (any concept, at any level of
+abstraction, resolves to the exact facts beneath it and is tamper-evident). Each property is served
+by an existing field --- randomized numerical linear algebra, distributed-systems consistency
+theory, and content-addressed storage --- but the connective tissue is missing: a composition law
+over decomposition-derived units that is \emph{provably canonical}, so that a content-addressing
+layer can address composed concepts without ambiguity.
+
+\paragraph{Contribution (two pillars, honestly narrowed).}
+We claim novelty for exactly two things. \textbf{(1)~The fusion}: decomposition-grounded signatures
+(Leg~A) composed by a provably canonical join (Leg~B) and content-addressed at every scale (Leg~C),
+as one engine over an append-only bitemporal log. \textbf{(2)~The $B{\to}C$ dependency} (which we
+call property~T4): canonical composition is \emph{necessary} for the content address of a
+\emph{derived summary} to be well-defined --- shown directly by the $-$B ablation --- and
+\emph{sufficient by construction modulo SHA-256 collision-resistance} (the distinguishing half):
+the same knowledge, however assembled, must land on the same address, or de-duplication fails and
+trace-back forks. We are explicit about what we do
+\emph{not} claim: order-invariant aggregation (T1), exact aggregate$\to$source traceability (T2),
+temporal gap-preservation (T3), and bitemporal auditability (T5) are all inherited from prior work
+and cited below. This is a representation/systems contribution; it is not, and is not presented as,
+a link-prediction or learning result.
+
+\paragraph{Honesty discipline.}
+Every quantitative claim in this paper is produced by a committed verification artifact and labeled
+by epistemic status: \textsc{inherited} (cited prior art), \textsc{measured} or \textsc{measured
+(strong)} (reproducible empirical/property evidence --- explicitly \emph{not} a proof),
+\textsc{proven} (machine-checked only), \textsc{corollary (argued)} (a structural reduction), and
+\textsc{conjectured}. We carry the audit trail, including a property that was refuted and then fixed
+(Section~\ref{sec:eval}).
+
+\section{Background and Related Work}
+\label{sec:related}
+We use only textbook primitives; none is claimed as novel. We position the Spine against four
+literatures and then state the gap.
+
+\paragraph{Algebraic foundations (the inherited core).}
+State-based Conflict-Free Replicated Data Types prove that a join-semilattice merge is commutative,
+associative, and idempotent, hence order-invariant \citep{shapiro2011crdt}; this is exactly property
+T1. Provenance semirings show that positive relational algebra factors through a commutative-semiring
+annotation so derived tuples carry exact source provenance \citep{green2007provenance}, and provenance
+for aggregate queries extends this to aggregation via a $K\otimes M$ semimodule
+\citep{amsterdamer2011aggregate}; this is property T2, and --- as we show in
+Section~\ref{sec:formal} --- it also subsumes T3. Classical why/where-provenance underlies the
+trace-back vocabulary \citep{buneman2001why}.
+
+\paragraph{Content-addressed and immutable systems.}
+Merkle DAGs and content-addressed stores \citep{ipfs} and ForkBase's tamper-evident ``git for
+data'' \citep{wang2018forkbase} address stored \emph{bytes or edits} by content hash and carry no
+composition algebra over \emph{meaning}. Merkle-CRDTs \citep{sanjuan2020merklecrdt,defradb} require
+a more precise statement, because state-based CRDT payloads carry exactly the join-semilattice
+algebra we inherit as T1: that algebra is theirs, and we do not claim it. What a Merkle-CRDT
+\emph{addresses}, however, is the causal event --- a node's identifier is the hash of its payload
+together with the identifiers of its children, so the Merkle-DAG acts as a logical clock and causal
+history is constitutive of every address. Identical state reached through different histories
+therefore bears different identifiers, and de-duplication operates over nodes and events rather than
+over converged meaning. For a grow-only set payload one could, of course, hash the canonically
+serialized converged state directly --- order-invariant set hashing is established practice, as in
+OmniBOR's lexically sorted input manifests \citep{omnibor} --- but Merkle-CRDTs as specified never
+take that step, and for richer payloads (observed-remove sets, counters, last-writer-wins registers,
+$\delta$-CRDTs carrying causal contexts) the lattice state itself carries causal metadata, so a
+history-free address is not well-defined without further canonicalization. The Spine inverts the
+design: its anchor is a pure function of the semantic source set, with transaction time and causal
+history excluded (\S\ref{sec:model}), so identical knowledge collapses to one address regardless of
+who learned it, when, or through which derivation chain.
+Bitemporal/immutable databases --- Datomic \citep{datomic}, XTDB \citep{xtdb}, and the
+content-addressed, revision-controlled TerminusDB \citep{terminusdb} --- supply the append-only,
+time-travelable substrate we assume (property T5), aligned with W3C PROV \citep{provdm}. The nearest
+neighbour in spirit is Astrolabe \citep{li2026astrolabe}, a content-addressable hypergraph that
+shares SHA-256 identity but excludes its reference list from the hash, rejects hash cascading, and
+has no composition algebra or temporal model --- precisely the guarantees Leg~B supplies.
+
+\paragraph{Temporal knowledge graphs and agent memory.}
+The decomposition lineage for Leg~A is randomized SVD \citep{halko2011randomness} and tensor
+factorization for temporal knowledge graphs \citep{lacroix2020tntcomplex,tecp2021,cai2021time2box,
+cai2024survey}; in all of these the decomposition is terminal (embeddings feed a scoring function for
+link prediction) and carries no provenance. In the agent-memory space, Zep/Graphiti
+\citep{rasmussen2025zep} and Mem0 \citep{chhikara2025mem0} provide bitemporal, episode-level
+provenance; their summaries are neither content-addressed nor proven canonical. The Spine is a
+trust/provenance substrate \emph{beneath} such engines, not a replacement.
+
+A 2026 wave of cryptographic agent-memory systems sharpens this divergence, and is the closest
+work to ours. Portable Agent Memory \citep{ravindran2026pam} content-addresses memory entries in a
+Merkle-DAG provenance graph whose identifier hashes the entry's parent identifiers \emph{and} its
+creation time, so the same fact acquired through a different derivation chain --- or merely at a
+different moment --- receives a different identity. MemLineage \citep{ouyang2026memlineage} chains
+per-principal signed entries in an RFC-6962-style Merkle log with a weighted derivation DAG; the
+blocklace \citep{almeida2024blocklace} generalizes the blockchain to a universal
+Byzantine-fault-tolerant CRDT over hash-linked blocks, in which ``[t]he join is simply set union (of
+sets of blocks)''; and Engram \citep{engram} ships per-belief write-provenance over a tamper-evident
+audit trail. These are causal-chain designs --- the right construction for synchronization,
+transfer, and audit --- and none of them gives the same knowledge, learned twice, one address.
+Recent surveys map this space \citep{wang2026traces,ding2026alwayson} and observe that agent-memory
+systems are often ``retrofitted from retrieval and database stacks'' \citep{ding2026alwayson}; the
+Spine sits at precisely the layer they retrofit, supplying a history-free semantic identity beneath
+the causal log.
+
+\paragraph{The gap.}
+No prior construct holds all three legs at once over a temporal substrate: the algebra (CRDTs,
+provenance semirings) gives order-invariant merge and source-retention but never content-addresses a
+\emph{composed} summary; the systems content-address or time-travel \emph{stored} data but carry no
+canonical composition over decomposition-derived meaning. That intersection, and the dependency that
+makes it well-defined, is the contribution.
+
+\section{The Provenance Spine}
+\label{sec:model}
+One pipeline, one canonicalization. A raw temporal-knowledge-graph tensor becomes signatures (A);
+signatures compose into concepts at any scale (B); every concept is addressed by a Merkle hash of its
+exact sources (C); a temporal layer versions each leaf append-only and bitemporally.
+
+\paragraph{Leg~A --- decomposition-grounded signatures.}
+A randomized SVD \citep{halko2011randomness} of the fact$\times$time matrix yields, per fact, a
+signature $\sigma=(s,e,v,\text{component})$: $[s,e)$ is the temporal support of the rank-$k$
+reconstruction, $v$ its reconstruction energy (leverage), and the leaf \emph{anchor} commits to the
+rounded embedding row. The unit of knowledge is thus a content address of a decomposition output, and
+the interface is pluggable.
+
+\paragraph{Leg~B --- canonical composition.}
+A concept \emph{is} the set $L$ of its source leaf anchors. Composition is set union,
+$\op(X_1,\dots,X_m)=\bigcup_i L_{X_i}$ --- a free join-semilattice (commutative, associative,
+idempotent), so identity is invariant to the order and grouping of assembly. The lossy convex hull of
+the temporal supports is demoted to a derived view and is \emph{never} the identity.
+
+\paragraph{Leg~C --- Merkle provenance at every scale.}
+The identity of a concept is $\textit{anchor}(L)=H(\text{schema},\text{label},\mathrm{sorted}(L))$
+with $H=$ SHA-256 over a canonical byte encoding. Changing any source changes its anchor and
+re-anchors every ancestor (tamper-evidence over meaning); identical knowledge resolves to the same
+address (de-duplication); trace-back returns the exact source set.
+
+\paragraph{Bitemporal log.}
+Each leaf carries an append-only assertion log over two independent axes: \emph{valid time}
+($\textit{valid\_from},\textit{valid\_to}$, when true in the world) and \emph{transaction time}
+($\textit{tx}$, system-assigned and monotonic, when recorded). Transaction time is recorded for audit
+and \texttt{as\_of} queries but is \emph{excluded from the content anchor}, so the same world-fact
+learned at different moments yields the same address --- preserving de-duplication and the $B{\to}C$
+dependency.
+
+\section{Formal Properties}
+\label{sec:formal}
+Table~\ref{tab:props} states each property and its epistemic status. Only T4 is not inherited.
+
+\begin{table}[t]\centering\small
+\begin{tabular}{@{}cll@{}}
+\toprule
+\# & Property & Status \\
+\midrule
+T1 & Order/bracketing/idempotence-invariant composition & \textsc{inherited} \citep{shapiro2011crdt} + \textsc{measured} \\
+T2 & Composed value retains its exact source set & \textsc{inherited} \citep{green2007provenance,amsterdamer2011aggregate} + \textsc{measured} \\
+T3 & Between-leaf temporal gap-preservation & \textsc{inherited} (corollary; \S\ref{sec:t3}) + \textsc{measured} \\
+T4 & Canonical summary $\Rightarrow$ stable, distinguishing address & \textbf{\textsc{measured (strong)}; not proven} \\
+T5 & Bitemporal, append-only auditability & \textsc{inherited} \citep{xtdb,datomic} + \textsc{measured} \\
+\bottomrule
+\end{tabular}
+\caption{Formal properties. T4 (the $B{\to}C$ dependency) is the one non-inherited result.}
+\label{tab:props}
+\end{table}
+
+\subsection{T3 is a corollary of aggregation provenance}
+\label{sec:t3}
+We attempted in earnest to reduce temporal gap-preservation to existing constructions, and it reduces
+cleanly. \textbf{Scope first}: gap-preservation is a property of the composition operator
+\emph{between} leaves --- disjoint leaf supports stay disjoint, and the composed support is the exact
+set-union $\bigcup_i[s_i,e_i)$ kept as canonical disjoint intervals rather than collapsed to the hull
+$[\min_i s_i,\max_i e_i)$. It is \emph{not} a per-leaf claim: each leaf's own $[s,e)$ is itself a
+$\min/\max$ hull of its rSVD activity profile, so within-leaf gaps are filled by construction and no
+within-leaf gap-preservation is claimed.
+
+\textbf{The reduction}: instantiate the aggregation monoid of \citet{amsterdamer2011aggregate} as
+$M=(\text{finite unions of half-open intervals},\,\cup,\,\varnothing)$, a commutative idempotent
+monoid. Then $\textit{occ}(\op_i X_i)=\bigcup_i m_i$ is exactly aggregation in $M$, with provenance
+the $K$ component of the $K\otimes M$ aggregate. Gap-preservation is then nothing but the \emph{choice}
+of the faithful monoid $M$ over the lossy convex-hull monoid $M'=(\text{intervals},\text{hull-join})$;
+the $K\otimes M$ machinery already proves provenance and canonicality for \emph{any} commutative
+monoid. The one candidate obstruction --- ``aggregation collapses to a scalar, but gap-preservation
+keeps a set'' --- fails, because $M$'s elements may be sets; the aggregate is a single monoid element
+that happens to be a gap-preserving set. We therefore label gap-preservation a \textsc{corollary
+(argued)}: a sound structural reduction, not a machine-checked theorem, and not a novelty pillar.
+(Allen's interval algebra \citep{allen1983intervals} reasons qualitatively over \emph{convex}
+intervals and is not an aggregation framework; it differentiates representation, not independence.)
+
+\subsection{T4: the $B{\to}C$ dependency}
+\label{sec:t4}
+\textbf{Statement.} If composition is set union and the address is a deterministic function of the
+canonical (sorted) source set, then the content address of a composed summary is invariant to
+assembly order and grouping (the \emph{sufficiency} half), and distinguishes non-equivalent source
+sets modulo hash collisions (the \emph{distinguishing} half). T1's order-invariance and T2's
+source-retention are exactly the conditions under which Leg~C is well-defined over composed concepts.
+
+\textbf{Honest status (\textsc{measured (strong)}, not \textsc{proven}).} We submitted the property
+to Z3 (Section~\ref{sec:eval}). The sufficiency half is discharged as \texttt{unsat}-on-negation but
+is near-trivial: it follows from the associativity-commutativity of set union plus the address being a
+function of the set, and the substantive content (that the implementation realizes this) is
+established by execution, not by Z3. The distinguishing half is \emph{conditional on the
+collision-resistance of SHA-256}: Z3 finds a model in which two different source sets share an address
+once that assumption is dropped, mechanically confirming the assumption is load-bearing, not
+removable. Unbounded injectivity of the serialization needs an inductive proof Z3 does not provide; we have
+since discharged exactly that fragment in Lean~4: \texttt{encode\_injective}
+(\texttt{verification/lean/T4\_Injectivity.lean}, zero \texttt{sorry}) machine-checks that the
+canonical \emph{concept} serialization is injective at the Unicode-codepoint level, with the Lean
+model bridged to CPython's \texttt{json.dumps} by a $20{,}000$-case differential fuzz plus shared
+test vectors (UTF-8 injectivity on scalar sequences is standard and assumed; the leaf and version
+normal forms, which carry floats, remain covered by the measured evidence only). The distinguishing
+half of T4 therefore now rests on the SHA-256 assumption \emph{alone}. We still do \emph{not} label
+T4 as a whole \textsc{proven} --- the hash assumption remains, and the sufficiency half's
+substantive content remains execution-established --- but the non-cryptographic
+serialization-injectivity fragment is \textsc{proven} (machine-checked); the empirical backing
+remains the ablation of Section~\ref{sec:eval}.
+
+\section{System Design}
+\label{sec:design}
+\paragraph{Canonical serialization (the keystone).}
+$H(o)=\textsc{sha-256}(\texttt{json}(o,\text{sort\_keys},\text{no whitespace},\text{utf-8}))$. A
+concept's hashed object is $\{\text{schema},\text{label},\text{leaves}{:}\,\mathrm{sorted}(L)\}$:
+ascending-sorted, de-duplicated leaf anchors, so order, bracketing, and duplicate insertion cannot
+change the bytes. The convex-hull summary and the temporal intervals are derived views, never hashed
+into identity; transaction time and the arrival index are likewise \emph{non-addressing}. Non-finite
+floats are forbidden in canonical input and \emph{rejected at ingest} (they would serialize to
+non-portable JSON tokens); open validity ($\textit{valid\_to}{=}\infty$) is encoded as JSON
+\texttt{null} in the version-anchor preimage, so every hashed preimage is strict RFC~8259 JSON.
+
+\paragraph{Bitemporal \texttt{as\_of} and complexity.}
+Appending an assertion is $O(1)$. The current-belief query $\texttt{as\_of}(\textit{valid\_t})$ is
+$O(\log V)$ by binary search over an in-order chain; the general bitemporal query
+$\texttt{as\_of}(\textit{valid\_t},\textit{tx\_t})$ --- ``what did we believe as of transaction time
+$tx\_t$'' --- is an $O(V)$ scan, and out-of-order, late, past-valid appends are handled correctly via
+that path. Representation, composition, and trace-back are polynomial and exact at every scale;
+optimal multi-scale \emph{selection} over composed multi-intervals is NP-hard already at two intervals
+\citep{gambette2007,vanbevern2014,hermelin2022}, which we approximate and do not claim to solve
+optimally \citep{kleinberg2005algorithm}.
+
+\section{Evaluation}
+\label{sec:eval}
+All results below run against the engine at sha256 \sha{2bd6c2a3858c07255c37f2007ceeed12190f1e1e3dd132bf50817f3a95161ed0}
+(v2.1: the audited v2 engine plus the non-finite ingest guards and the RFC-8259-portable
+open-validity encoding of Section~\ref{sec:design}; every correctness line reproduced byte-identically
+across the upgrade), clean-room
+(byte-code purged, compile-gated), $\texttt{PYTHONHASHSEED}{=}0$, numpy~2.4.6 / scipy-openblas~0.3.31
+with $\texttt{OPENBLAS\_NUM\_THREADS}{=}1$ for the rSVD-derived figures.
+
+\paragraph{Structural correctness.}
+Fourteen of fourteen adversarial code-to-claim probes pass; six of six Hypothesis property tests pass
+(order/bracketing invariance over $400$ random instances, idempotence, de-duplication,
+tamper-evidence, and a gap-preservation test against an independent point-set oracle), and the suite
+is mutation-checked non-vacuous. Exact source recovery is $P=R=1.0$; tamper-evidence re-anchors
+$1000/1000$ mutated ancestors with zero collateral; the canonical serialization is injective over
+$20{,}000$ distinct concepts (zero engine collisions); the bitemporal \texttt{as\_of} agrees with a
+brute-force oracle on $2000$ random $(\textit{valid},\textit{tx})$ point queries over mixed in-order
+and late out-of-order logs.
+
+\paragraph{The load-bearing experiment ($-$B ablation).}
+Replacing the canonical join with a realistic order-sensitive merge is the experimental test of T4.
+Composing the same $12$-leaf concept in $10{,}000$ random ingestion orders and $10{,}000$ random
+bracketings yields \textbf{one} canonical
+address but \textbf{$10{,}000$} distinct addresses under the order-sensitive merge; de-duplication of
+identical knowledge holds canonically and breaks without it. Canonical composition is therefore
+necessary for a stable, de-duplicating summary address.
+
+\paragraph{Scale (D1) --- real and complete.}
+Table~\ref{tab:scale} reports the full-scale runs. The backend-independent structural guarantees ---
+canonicality, $\textit{faithful}=\textit{global optimum}=100\%$, exact recovery, tamper-evidence,
+de-duplication --- hold unchanged from the $3.8$k slice to the full $90{,}730$-quadruple ICEWS14 and a
+$1{,}877{,}600$-quadruple GDELT subset. The hull-loss percentage (how often a convex-hull identity is
+strictly worse than the faithful one) is rSVD-derived and therefore backend- and corpus-dependent: we
+report it as a \emph{pinned range}, $\sim$$55\%$ on ICEWS14 to $\sim$$86\%$ on GDELT, never a bare
+number. The mechanism is that the \emph{frequency} of the penalty rises with the density of disjoint
+validity spans per relation grouping --- whether those spans come from event recurrence (GDELT's
+$20$ high-frequency relations) or from many single-interval facts dispersed across the timeline
+(Wikidata12k) --- while within-fact recurrence governs the \emph{magnitude} of the loss; this
+refinement is forced by the tested prediction reported in the Conclusion.
+
+\begin{table}[t]\centering\small
+\begin{tabular}{@{}lrrccc@{}}
+\toprule
+Corpus & Quadruples & Unique facts & Guarantees & rSVD/opt. & Hull-loss \\
+\midrule
+ICEWS14 (slice) & $3{,}845$ & $3{,}456$ & all pass & $1.0048$ & $58.9\%$ \\
+ICEWS 2005--15 (decade) & $7{,}736$ & $6{,}590$ & all pass & $1.0046$ & $61.1\%$ \\
+\textbf{Full ICEWS14} & $\mathbf{90{,}730}$ & $50{,}295$ & \textbf{all pass} & $1.0036$ & $\mathbf{55.3\%}$ \\
+\textbf{GDELT} (80k cap) & $\mathbf{1{,}877{,}600}$ & $80{,}000$ & \textbf{all pass} & $1.0027$ & $\mathbf{85.6\%}$ \\
+YAGO11k (interval) & $437{,}727^{\dagger}$ & $20{,}214$ & all pass & $1.0000$ & $66.3\%$ \\
+Wikidata12k (interval) & $431{,}923^{\dagger}$ & $31{,}937$ & all pass & $1.0000$ & $80.1\%$ \\
+Synthetic (scale only) & $500{,}000$ & $8{,}000$ & all pass & $1.0009$ & $49.4\%$ \\
+\bottomrule
+\end{tabular}
+\caption{Full-scale evaluation. Backend-independent guarantees hold at every scale; the
+hull-loss \% is a backend-pinned, corpus-dependent range. Full ICEWS14 is uncapped; GDELT is the
+top-$80{,}000$ most-active of $760{,}682$ unique triples (the dense Leg-A matrix limits full GDELT;
+see \S\ref{sec:limits}). $^{\dagger}$Interval corpora ingested uncapped at year granularity via the
+interval adapter (one event row per validity year); they test the pre-registered prediction reported
+in the Conclusion.}
+\label{tab:scale}
+\end{table}
+
+\paragraph{Fair-dimension comparison (D4), adversarial (D5), performance (D6).}
+On the dimensions where the construct claims to win, it is exact: source-recovery $2000/2000$,
+merge-order stability ($10{,}000$ orders and $10{,}000$ bracketings~$\to$~$1$ address),
+gap-preserving accuracy ($500/500$ against an
+oracle), tamper detection $1000/1000$. We compare against TerminusDB, Datomic/XTDB, IPLD/Merkle-CRDT,
+and Zep only on these fair dimensions and by their documented behavior (none re-run); we do not
+benchmark link-prediction. The adversarial battery passes $6/6$ (reordering $1700$ constructions
+$\to$ $1$ anchor; poisoning traceable and removable; replay idempotent; schema drift needs no
+re-index; $21$ fuzz cases with zero crashes; forgery reduces to a SHA-256 collision). A
+poisoned-lineage \emph{excision} test --- inject a false source, trace it to origin, recompose from
+the filtered source set --- yields a post-excision address equal to the never-poisoned address with
+zero collateral re-anchoring of unaffected nodes. A forged-anchor ($\mu'$-swap) probe confirms the
+separation between shape-level integrity and hash-level compliance: replacing one declared leaf hash
+with any other 64-hex value passes every shape check while the recomputed-hash check fails
+deterministically. Performance is
+same-machine-relative: build time is linear in node count (log--log exponent $\approx 1.0$,
+$R^2\ge0.997$), confirming $O(1)$ per node.
+
+\paragraph{Agent-fidelity (D7).}
+Confidence is a first-class, invalidatable attribute carried on the transaction axis ($0.60\to0.90\to$
+retracted, full history retained, same fact+confidence de-duplicating across agents). In a
+multi-agent concurrent-write demo, eight writes across three agents collapse to four content addresses
+(identical discovery de-duplicates for free), the merged concept is identical across all $3!$ orders,
+and zero reconciliation edges are needed where a pairwise-\textsc{contradicts} scheme would need
+several. The canonical compose-and-hash ``hydrate'' path costs $8.8\,\mu$s, $69.4\,\mu$s, and
+$3.9$~ms for $10$, $100$, and $1000$ leaves --- $0.02\%$, $0.14\%$, and $7.9\%$ of a single
+$\sim$$50$~ms retrieval/LLM call --- so the substrate is not the once-per-hydrate bottleneck.
+Measured as a distribution rather than a point, the retrieve-and-verify path is interactive:
+p95~$=0.77$~ms on a $100$-leaf concept over $1000$ queries (p50~$=0.38$~ms).
+
+\paragraph{Audit trail: a refuted-then-fixed property.}
+We record an honest negative. In the first engine version the bitemporal claim (T5) was
+\emph{refuted}: the temporal layer stored a single valid-time axis, and an out-of-order, late,
+past-valid append corrupted the \texttt{as\_of} ordering. We rewrote the layer with an independent,
+monotonic transaction-time axis (excluded from the content anchor), re-ran the full core clean-room
+(the bitemporal probe went from refuted to $4/4$; the content addresses and the $-$B result were
+byte-identical before and after), and only then labeled T5 \textsc{measured}. A separate process
+incident --- a ``green'' suite once certified against stale byte-code of the old engine --- was caught
+and fixed by enforcing a byte-code purge and compile gate before any run.
+
+\section{Limitations}
+\label{sec:limits}
+\textbf{(1)}~Not a learning result: the Spine composes with tensor-factorization models, it does not
+compete on link prediction. \textbf{(2)}~T4 is \textsc{measured (strong)}, not \textsc{proven}; its
+distinguishing half rests on SHA-256 collision-resistance (a stated assumption that Z3 confirms is
+required); the serialization-injectivity fragment is machine-checked in Lean~4 (\S\ref{sec:t4}), so
+SHA-256 is the sole remaining assumption in that half. \textbf{(3)}~T1/T2/T3/T5 are inherited (Section~\ref{sec:related}). \textbf{(4)}~Dense
+Leg-A scale ceiling: full GDELT ($760{,}682$ unique facts) exceeds the practical memory of the dense
+fact$\times$time matrix ($\approx 1.8$~GB) on our hardware; the structural guarantees are
+representation-independent and hold regardless, but a sparse/streaming/tensor-train Leg-A is needed to
+run it whole. \textbf{(5)}~The hull-loss \% is backend-relative; the structural
+$\textit{faithful}=\textit{global}=100\%$ is the hard number. \textbf{(6)}~The general bitemporal
+\texttt{as\_of} is $O(V)$; a global temporal index is unimplemented. \textbf{(7)}~Full delete/reorder/
+backdating tamper-evidence requires an external hash-chained ledger and a sealed external timestamp;
+per-version anchors alone do not commit history length. \textbf{(8)}~Our pre-registered prediction for
+interval corpora (YAGO11k, Wikidata12k) \emph{failed as stated} when tested --- the refutation and
+the corrected mechanism are reported in the Conclusion, not smoothed over.
+
+\section{Conclusion and Future Work}
+The Provenance Spine is a single engine in which decomposition-derived signatures compose by a
+provably canonical join and are addressed, at every scale, by a Merkle hash of their exact sources.
+Its defensible novelty is the fusion and the $B{\to}C$ dependency that makes content-addressed,
+canonical, multi-scale provenance well-defined; everything else is conceded and cited.
+
+\paragraph{A falsifiable prediction --- tested, and refuted as stated.}
+An earlier draft of this paper predicted, deliberately without a number, that interval-structured
+corpora --- YAGO11k and Wikidata12k, where each fact carries a single contiguous validity interval
+rather than many recurring spans --- should exhibit \emph{much lower} hull-loss than the event
+corpora, attributing the penalty to recurring-validity density. We then tested the prediction with a
+direct interval-ingest adapter (year granularity, one event row per validity year; drop and
+horizon-clip rules documented and counted) on both full corpora. \textbf{The prediction fails as
+stated}: hull-identity is strictly worse on $66.3\%$ of relation-groupings on YAGO11k and $80.1\%$
+on Wikidata12k --- inside the event-corpus range ($55$--$86\%$), not below it. The diagnosis is a
+two-level confusion in the original mechanism: the \emph{frequency} of hull-loss is governed by
+between-fact dispersion within a relation grouping, which every real corpus has, interval-structured
+or not; within-fact recurrence --- what interval corpora lack --- governs the \emph{magnitude} of
+the loss. The magnitude is indeed far lower on interval corpora: mean loss $1.028\times$ on YAGO11k
+(max $1.086\times$) and $1.088\times$ on Wikidata12k (max $1.557\times$), against means of
+$1.119$--$1.192\times$ (max up to $3.60\times$) on the event corpora. All backend-independent
+structural guarantees pass unchanged on both corpora, and the rank-$k$ rSVD is exact ($1.0000$) on
+their block-interval matrices. We report the refutation rather than repairing the prediction post
+hoc; the corrected mechanism --- frequency from grouping-level dispersion, magnitude from
+within-fact recurrence --- is itself now a falsifiable claim.
+
+\paragraph{Future work.} A sparse/streaming Leg-A to lift the dense-matrix ceiling and run full
+GDELT; a test of the \emph{corrected} hull-loss mechanism (frequency from grouping-level dispersion,
+magnitude from within-fact recurrence) on further corpora; and extending the Lean development from
+the concept normal form to the leaf and version normal forms (which requires a verified
+fixed-precision float encoding), toward a fully machine-checked serialization layer.
+
+\section*{Reproducibility Statement}
+\addcontentsline{toc}{section}{Reproducibility Statement}
+\textbf{Engine.} \texttt{tkg\_spine\_v2.py} (v2.1), sha256
+\sha{2bd6c2a3858c07255c37f2007ceeed12190f1e1e3dd132bf50817f3a95161ed0} (compiles; bitemporal;
+non-finite ingest guards enforced; open validity encoded as JSON \texttt{null} in the version-anchor
+preimage). The audited v2 engine was sha256 \sha{40361e42b8dee212}\,$\dots$; every correctness line
+of the verification suite is byte-identical across the two, and all results in this paper were
+re-executed on v2.1.
+\textbf{Determinism.} \texttt{PYTHONHASHSEED=0}; rSVD-derived figures pinned to numpy~2.4.6 /
+scipy-openblas~0.3.31 with \texttt{OPENBLAS\_NUM\_THREADS=1}; structural/hash results are
+backend-independent. \textbf{One-command reproduction.} \texttt{bash reproduce.sh} (purges byte-code,
+compile-gates, runs the suite).
+\textbf{Machine checks.} Z3~4.16.0 (\texttt{verification/d2\_t4\_z3.py}); Lean~4.31.0:
+\texttt{lean verification/lean/T4\_Injectivity.lean} (zero errors, zero \texttt{sorry}) and
+\texttt{python verification/lean/bridge\_check.py} (Lean model $\leftrightarrow$ CPython
+\texttt{json.dumps} differential fuzz, $20{,}000$ cases, all match). \textbf{Data.} ICEWS14/GDELT acquired $2026$-$06$-$29$ from the DE-SimplE
+redistribution \citep{desimple_data} at commit \texttt{b06c5b0}, hash-verified per split:
+\texttt{icews14\_full.tsv} sha256 \sha{f67d5d04507dfb65}\,$\dots$ ($90{,}730$ quadruples),
+\texttt{gdelt\_full.tsv} sha256 \sha{534e1443a7046694}\,$\dots$ ($3{,}419{,}604$ quadruples).
+YAGO11k/Wikidata12k (HyTE interval corpora \citep{dasgupta2018hyte}) acquired $2026$-$07$-$02$ from
+the ATiSE redistribution \citep{atise_data} at commit \texttt{711e213}, hash-recorded per split;
+interval$\to$event expansion by \texttt{verification/fetch\_expand\_yago\_wikidata.py} (year
+granularity; drops and horizon clipping counted in its log).
+\textbf{License.} The datasets are redistributed under \textbf{CC BY-NC-SA 4.0 (non-commercial)};
+this work is non-commercial research and attributes the underlying sources --- ICEWS
+\citep{icews_data} (Harvard Dataverse) and GDELT \citep{gdelt_data}. Redistribution of the data or
+derivatives must carry the same license.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\section{Claim$\to$Evidence Map}
+\label{app:claims}
+Each contribution sentence maps to a labeled artifact (Table~\ref{tab:claims}). Labels:
+\textsc{inh}erited, \textsc{meas}ured, \textsc{meas (strong)}, \textsc{cor}ollary (argued),
+\textsc{ref}uted$\to$fixed, \textsc{rem}oved.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}llp{6.6cm}@{}}
+\toprule
+Claim & Label & Evidence \\
+\midrule
+T1 order-invariance & \textsc{inh}+\textsc{meas} & CRDTs \citep{shapiro2011crdt}; $10{,}000$ orders + $10{,}000$ bracketings $\to1$; Z3 sufficiency \\
+T2 source-traceability & \textsc{inh}+\textsc{meas} & provenance semirings/agg. \citep{green2007provenance,amsterdamer2011aggregate}; recovery $P{=}R{=}1.0$ \\
+T3 gap-preservation & \textsc{inh} (\textsc{cor})+\textsc{meas} & reduction to $K\otimes M$ monoid (\S\ref{sec:t3}); oracle $500/500$ \\
+T4 $B{\to}C$ dependency & \textbf{\textsc{meas (strong)}} & $-$B ablation $1$ vs $10{,}000$; Z3 (cond.\ on SHA-256); injectivity fragment \textsc{proven} (Lean~4, bridged) \\
+T5 bitemporal auditability & \textsc{inh}+\textsc{meas} (\textsc{ref}$\to$fixed) & XTDB/Datomic \citep{xtdb,datomic}; probe $4/4$ after fix \\
+Leg A rSVD near-optimal & \textsc{meas} & $1.0027$--$1.0048$ across corpora \\
+Tamper / de-dup & \textsc{meas (strong)} & $1000/1000$; $20{,}000$ concepts, $0$ collisions \\
+Poisoned-lineage excision & \textsc{meas} & traced to origin; post-excision CID $=$ clean CID; $0$ collateral \\
+Faithful $=$ global $=100\%$ & \textsc{meas} (exact) & all corpora incl.\ full-scale (Table~\ref{tab:scale}) \\
+Hull-loss majority & \textsc{meas} (pinned range) & $55$--$86\%$; backend- and corpus-dependent \\
+Build $O(1)$/node & \textsc{meas} & log--log exponent $\approx1.0$, $R^2\ge0.997$ \\
+Self-similarity & \textsc{rem}oved & out of scope; stripped from the codebase \\
+\bottomrule
+\end{tabular}
+\caption{Claim$\to$evidence map. Only T4 is a non-inherited claim, and it is not proven.}
+\label{tab:claims}
+\end{table}
+
+\end{document}

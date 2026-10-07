@@ -1,0 +1,173 @@
+=== D5 adversarial ===
+Traceback (most recent call last):
+  File "W:\Akhil Reddy Gaddam\Claude\TKG_MATRIX DECOMPOSITION\White paper on TKG\verification\d5_adversarial_battery.py", line 19, in <module>
+    from tkg_spine_v2 import (
+ModuleNotFoundError: No module named 'tkg_spine_v2'
+=== D4 fair dimensions ===
+# D4 fair-dimension measurements  (SCHEMA=TKG-Spine-v2, py=3.11.5, np=2.4.6, PYTHONHASHSEED=0)
+==============================================================================
+leaves built: 60  distinct leaf anchors: 60
+
+## DIM1  exact-source-recovery (trace vs known leaf set)
+exact-source-recovery rate: 2000/2000 = 1.0000
+  (trace returns the EXACT leaf set; precision=recall=1.0 on all trials)
+
+## DIM2  merge-order CID stability (N random orders/bracketings -> distinct anchors)
+compose order/bracket variants: 5000  -> distinct anchors: 1
+  control: different label -> different anchor: True
+
+## DIM3  gap-preserving temporal accuracy (occupancy vs hull, disjoint intervals)
+occupancy == independent point-set oracle: 500/500
+hull strictly OVER-fills (would answer a gap query wrong): 498/500
+  demo: gap point t=10: in occupancy=False (correct=False), in hull=True (hull WRONG if True)
+
+## DIM4  tamper-detection (mutate leaf -> ancestor re-anchors; unrelated untouched)
+tamper detected at every ancestor: 1000/1000
+collateral (unrelated branch changed): 0/1000 (must be 0)
+  verify_leaf(present)=True  verify_leaf(forged)=False
+
+## DIM5  point-in-time reconstruction (bitemporal as_of)
+fast-path as_of (150,250,350,50) correct: True  (monotonic=True)
+  late past-valid append flips _monotonic -> scan path: True
+  as_of(150, tx<=3) = 'v_at_100'  (history NOT corrupted)
+  as_of(150, tx<=4) = 'correction_120_180'  (correction visible)
+  as_of(190, tx<=4) = 'v_at_100'  (outside correction -> base)
+  bitemporal reconstruction correct: True
+  same (content,valid) at tx=1 vs tx=9 -> same anchor: True
+
+## DIM6  verification latency (re-hash a concept anchor)
+  leaves=     1  re-hash latency =      3.56 us  (0.0036 ms)
+  leaves=    10  re-hash latency =      6.52 us  (0.0065 ms)
+  leaves=   100  re-hash latency =     41.23 us  (0.0412 ms)
+  leaves=  1000  re-hash latency =    428.72 us  (0.4287 ms)
+  leaves= 10000  re-hash latency =   6177.48 us  (6.1775 ms)
+  verify_leaf single-leaf re-hash check: 0.096 us
+
+==============================================================================
+## MACHINE-READABLE SUMMARY
+{
+  "dim1_exact_recovery_rate": 1.0,
+  "dim1_trials": 2000,
+  "dim2_orders": 5000,
+  "dim2_distinct_anchors": 1,
+  "dim2_label_separates": true,
+  "dim3_occupancy_matches_oracle": 500,
+  "dim3_trials": 500,
+  "dim3_hull_strictly_overfills": 498,
+  "dim3_demo_gap_point_in_occupancy": false,
+  "dim3_demo_gap_point_in_hull": true,
+  "dim4_tamper_detected": 1000,
+  "dim4_trials": 1000,
+  "dim4_collateral_changes": 0,
+  "dim4_verify_leaf_present": true,
+  "dim4_verify_leaf_absent": false,
+  "dim5_fast_path_correct": true,
+  "dim5_monotonic_after_late": false,
+  "dim5_bitemporal_reconstruction_ok": true,
+  "dim5_tx_excluded_from_anchor": true,
+  "dim6_latency_us": {
+    "1": 3.56,
+    "10": 6.52,
+    "100": 41.23,
+    "1000": 428.72,
+    "10000": 6177.48
+  },
+  "dim6_verify_leaf_us": 0.096
+}
+=== D7 application fidelity ===
+
+========================================================================
+D7.1 — confidence as a first-class, invalidatable, bitemporal fact attribute
+========================================================================
+   as_of(tx<=1) = (A,allies_with,B) conf=0.60
+   as_of(tx<=2) = (A,allies_with,B) conf=0.90   (refined; old belief retained, not overwritten)
+   as_of(tx<=3) = (A,allies_with,B) RETRACTED   (invalidated; full history still queryable)
+   [PASS] confidence evolves + invalidates + history retained
+   [PASS] same (fact,confidence) by another agent -> SAME anchor (tx non-addressing)
+
+========================================================================
+D7.2 — multi-agent concurrent-write: identical discovery auto-dedups; merge order-invariant
+========================================================================
+   8 raw writes across 3 agents -> 4 distinct content addresses (= 4 distinct facts). Identical discovery dedups for free.
+   merge in all 3! orders -> 1 canonical address  [PASS order-invariant]
+   reconciliation edges needed: pairwise-CONTRADICTS ~ 4 (grows with overlap); canonical = 0
+
+========================================================================
+D7.3 — latency budget: canonical compose+hash 'hydrate' path (same-machine-relative)
+========================================================================
+   concept size (leaves) -> median compose+anchor latency (same-machine-relative):
+        10 leaves ->      8.8 us  =  0.02% of a ~50ms retrieval/LLM call
+       100 leaves ->     79.7 us  =  0.16% of a ~50ms retrieval/LLM call
+      1000 leaves ->   4436.5 us  =  8.87% of a ~50ms retrieval/LLM call
+   scaling ~linear in leaves (~4.4 us/leaf at 1000); typical concepts (<=100 leaves) <100us.
+   [PASS] compose+hash is NOT the once-per-hydrate bottleneck (largest = 4.4ms, <20% of one retrieval call)
+
+========================================================================
+D7 application-fidelity: ALL PASS
+=== D2 Z3 ===
+z3 4.16.0
+
+RESULTS
+  check1_sufficiency                         -> unsat
+  check2_distinguishing_given_assumption     -> unsat
+  check3_collision_is_satisfiable            -> sat
+  check4_unbounded_injectivity               -> sat
+
+VERDICT
+  sufficiency (order/bracketing/idempotence) machine-checked unsat-on-negation: True
+  distinguishing holds GIVEN injective-address assumption: True
+  collision satisfiable without the assumption (=> assumption is required): True
+  full unbounded injectivity closed by Z3 alone: False  (expected False — needs induction)
+  => T4 label: MEASURED (strong). The SUFFICIENCY fragment is mechanically valid, but
+     it is near-trivial (set-union is AC + addr is a function of the set), and the
+     DISTINGUISHING half rests on a cryptographic collision-resistance ASSUMPTION that
+     is not provable. No faithful unbounded unsat-on-negation of the FULL theorem exists,
+     so T4 is NOT labeled PROVEN.
+=== audit_tests ===
+========================================================================
+TKG SPINE AS AN AUDIT TRAIL - adversarial (regulator) test
+========================================================================
+
+[A] WHAT THE ENGINE PROVES TODAY
+------------------------------------------------------------------------
+   KNEW  : trace(root) recovers exact sources, hash-verifiable     -> PROVEN
+   UNREWRITTEN: silent content edit changes root vs SEALED_ROOT     -> PROVEN
+   SCOPED : unrelated records keep their anchors (no false positives)-> PROVEN
+   REPLAY : same facts, any order -> identical address (idempotent)  -> PROVEN
+   RECOMPUTE: 3rd party rebuilds root from raw log == SEALED_ROOT    -> PROVEN
+            ^ this is the property that survives scrutiny: an auditor
+              with the raw log + the sealed root can verify faithfulness.
+   FORGERY: provenance forgery reduces to SHA-256 collision         -> PROVEN (infeasible)
+
+[B] ATTACKS THE BARE ENGINE DOES *NOT* CATCH  (be honest)
+------------------------------------------------------------------------
+   re-hash attack: store stays self-consistent after full re-hash   -> GAP unless a
+                   sealed/published root exists (then caught: True)
+   version deletion: drop a version; per-version hashes still verify -> GAP (history
+                     length not committed; survivors still 'valid': True)
+   WHEN (backdating): valid_from is system-set; no trusted clock     -> GAP (needs time anchor)
+   OMISSION: provenance proves what's logged, not that nothing was   -> GAP (needs write-path
+             left out                                                       completeness)
+   AUTHORSHIP: content hashes carry no signer -> no non-repudiation  -> GAP (needs signatures)
+
+[C] CLOSING THE GAP: a minimal append-only AuditLedger
+------------------------------------------------------------------------
+   ledger sealed head published at checkpoint: e1601589fc3b9e22...
+   honest run: verify() == sealed head                              -> PROVEN
+   attack: edit a logged fact   -> chain verify fails               -> PROVEN
+   attack: delete an entry      -> chain broken / head moves        -> PROVEN
+   attack: reorder entries      -> chain broken                     -> PROVEN
+   attack: backdate a timestamp -> HMAC/chain mismatch              -> PROVEN
+
+========================================================================
+VERDICT
+========================================================================
+  PROVEN by the engine today : provenance (KNEW), tamper-evidence of content,
+     scoped change, replay-idempotence, and INDEPENDENT RECOMPUTATION vs a
+     sealed root - the core auditor capability.
+  REQUIRES the thin AuditLedger layer (shown) for: append-only integrity of the
+     SEQUENCE (delete/reorder), trusted WHEN (backdating), and AUTHORSHIP.
+  STILL NEEDS, before a real compliance claim: an EXTERNAL anchor for the sealed
+     root (RFC-3161 timestamp / transparency log / ledger), Ed25519 signatures
+     for non-repudiation, write-path completeness (no omission), and a
+     redaction-with-proof scheme (GDPR erasure vs immutability).

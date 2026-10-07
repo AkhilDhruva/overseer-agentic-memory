@@ -1,0 +1,24 @@
+========================================================================
+PHASE 5 — ABLATIONS
+========================================================================
+
+[-B] remove canonical composition -> CIDs unstable across ingestion order
+   same 12-leaf concept assembled in 2000 random ingestion orders:
+     canonical (Leg B present): distinct summary addresses = 1
+     -B (order-sensitive merge): distinct summary addresses = 2000
+   [PASS] B->C dependency demonstrated: canonicality is NECESSARY for a stable address
+   dedup of identical knowledge: canonical=True (should be True)  -B=False (shows it breaks)
+
+[-gap] collapse intervals to a hull -> wrong point-in-time membership
+     t   faithful  hull   (faithful is ground truth)
+     1   True     True   
+     4   False    True   <- HULL WRONG
+     6   True     True   
+   [PASS] hull gives >=1 wrong point-in-time answer (t=4 in filled gap); faithful correct
+
+[-bitemporal] single-axis log: out-of-order valid-time append corrupts as_of
+   demonstrated in phase1_probes.py Probe 4 (Version has no transaction-time axis;
+   _starts becomes unsorted on a late past-valid append, breaking the bisect invariant).
+
+========================================================================
+ABLATIONS: -B PASS | -gap PASS | -bitemporal see Probe 4

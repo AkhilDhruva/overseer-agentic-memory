@@ -1,0 +1,29 @@
+
+========================================================================
+D7.1 — confidence as a first-class, invalidatable, bitemporal fact attribute
+========================================================================
+   as_of(tx<=1) = (A,allies_with,B) conf=0.60
+   as_of(tx<=2) = (A,allies_with,B) conf=0.90   (refined; old belief retained, not overwritten)
+   as_of(tx<=3) = (A,allies_with,B) RETRACTED   (invalidated; full history still queryable)
+   [PASS] confidence evolves + invalidates + history retained
+   [PASS] same (fact,confidence) by another agent -> SAME anchor (tx non-addressing)
+
+========================================================================
+D7.2 — multi-agent concurrent-write: identical discovery auto-dedups; merge order-invariant
+========================================================================
+   8 raw writes across 3 agents -> 4 distinct content addresses (= 4 distinct facts). Identical discovery dedups for free.
+   merge in all 3! orders -> 1 canonical address  [PASS order-invariant]
+   reconciliation edges needed: pairwise-CONTRADICTS ~ 4 (grows with overlap); canonical = 0
+
+========================================================================
+D7.3 — latency budget: canonical compose+hash 'hydrate' path (same-machine-relative)
+========================================================================
+   concept size (leaves) -> median compose+anchor latency (same-machine-relative):
+        10 leaves ->      8.8 us  =  0.02% of a ~50ms retrieval/LLM call
+       100 leaves ->     69.4 us  =  0.14% of a ~50ms retrieval/LLM call
+      1000 leaves ->   3943.9 us  =  7.89% of a ~50ms retrieval/LLM call
+   scaling ~linear in leaves (~3.9 us/leaf at 1000); typical concepts (<=100 leaves) <100us.
+   [PASS] compose+hash is NOT the once-per-hydrate bottleneck (largest = 3.9ms, <20% of one retrieval call)
+
+========================================================================
+D7 application-fidelity: ALL PASS

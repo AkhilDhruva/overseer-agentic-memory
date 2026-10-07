@@ -1,0 +1,78 @@
+=== E1  Merge-order invariance at N=10,000 (perms + bracketings) + -B ablation ===
+   [PASS] E1a canonical: 10,000 permutations -> 1 CID  distinct=1
+   [PASS] E1b canonical: 10,000 random bracketings -> 1 CID  distinct=1
+   [PASS] E1c -B ablation: order-sensitive merge shatters the address space  distinct=10000/10000
+
+=== E2  Idempotence: duplicate facts -> bit-identical to dedup baseline ===
+   [PASS] E2 duplicate insertion is byte-identical to dedup baseline  anchor_equal=True
+
+=== E3  Gap-preservation vs ground-truth union; 0 spurious hull-fill ===
+   [PASS] E3 occupancy == ground-truth union on 500 random multi-interval sets  wrong=0 spurious=0
+
+=== E4  Signature determinism with PERSISTED epoch artifact ===
+   [PASS] E4 fixed seed + persisted epoch artifact -> identical signature CIDs  epoch_artifact_sha256=299187b0052bee4f...
+
+=== E5  Exact source recovery (P = R = 1.0, exact) ===
+   [PASS] E5 trace-back exact on 200 random concepts (1..40 leaves)  P=R=1.0 exact
+
+=== E6  Tamper-evidence: affected path re-anchors; zero collateral ===
+   [PASS] E6 1000/1000 mutations re-anchor every ancestor on the path  collateral=0 (must be 0); detection=1.0
+
+=== E7 + E8  Collision-over-meaning (20k) and dedup (100%) ===
+   [PASS] E7 zero engine collisions across 20,000 non-equivalent concepts  collisions=0
+   [PASS] E8 100% same-CID for semantically identical forms (500 trials)  500/500
+
+=== E9  Bitemporal point-in-time vs brute-force oracle (synthetic) ===
+   [PASS] E9 as_of(valid_t, tx_t) == oracle on 2000 random bitemporal queries  2000/2000 = 1.0000 (need 1.0)
+
+=== E10  p95 retrieve+verify latency (real percentile) ===
+   [PASS] E10 p95 retrieve+verify (100-leaf concept, 1000 queries) sub-second  p50=0.375ms p95=0.773ms (interactive)
+
+=== E11  mu'-swap: forged 64-hex anchor -> hash fails, shape still passes ===
+   [PASS] E11 forged anchor: shape-check passes, hash-check fails (C strictly finer)  I(tampered)=True H(tampered)=False
+
+=== E12  POISONED-LINEAGE EXCISION — FIRST EXECUTION ===
+   [PASS] E12 poisoned lineage traced, excised; post-excision CID exact; 0 collateral  traced=True exact_cid=True zero_collateral=True
+
+=== E13  Cold start / sparse time: honest unknown, no fabrication ===
+   [PASS] E13 as_of before first knowledge -> None (no interpolation/fabrication)  bound stated: engine only answers inside recorded validity
+
+=== F  FLAGSHIP: clinical 2015->2019 supersession, end-to-end ===
+    (boundary: this proves LINEAGE and INTEGRITY of the record — which
+     sources were claimed and that the chain wasn't altered — NOT that
+     any clinical conclusion is true. Lineage != truth.)
+   [PASS] F1 auditability: cohort concept -> exact hash-verified sources  12/12 sources recovered
+   [PASS] F2 canonicality live: 1000 ingest orders -> 1 CID  distinct=1
+   [PASS] F3 gap-preservation: faithful says NOT exposed at month 20; hull says exposed (wrong)  faithful=False hull=True spans=[(0, 5), (42, 47)]
+   [PASS] F4 time-travel: valid-axis supersession + tx-axis 'what did we believe'  as_of(2016)=drugX-firstline as_of(2020)=drugY-firstline as_of(2017.5,tx<=2)=drugX-firstline
+   [PASS] F5 tamper-evidence: mutated source re-anchors cohort; sibling untouched  detection=1.0, collateral=0
+   [PASS] F6 p95 retrieve+verify on cohort: sub-second (interactive)  p95=4.4us over 1000 queries
+
+   BOUNDARY (verbatim, required): the run above proves WHICH sources the
+   cohort concept claims and that NO link in the chain was altered.
+   It does NOT prove any source or conclusion is clinically true.
+   Lineage != truth; truth-adjudication is a separate, external check.
+
+=== SUMMARY ===
+   PASS  E1a canonical: 10,000 permutations -> 1 CID
+   PASS  E1b canonical: 10,000 random bracketings -> 1 CID
+   PASS  E1c -B ablation: order-sensitive merge shatters the address space
+   PASS  E2 duplicate insertion is byte-identical to dedup baseline
+   PASS  E3 occupancy == ground-truth union on 500 random multi-interval sets
+   PASS  E4 fixed seed + persisted epoch artifact -> identical signature CIDs
+   PASS  E5 trace-back exact on 200 random concepts (1..40 leaves)
+   PASS  E6 1000/1000 mutations re-anchor every ancestor on the path
+   PASS  E7 zero engine collisions across 20,000 non-equivalent concepts
+   PASS  E8 100% same-CID for semantically identical forms (500 trials)
+   PASS  E9 as_of(valid_t, tx_t) == oracle on 2000 random bitemporal queries
+   PASS  E10 p95 retrieve+verify (100-leaf concept, 1000 queries) sub-second
+   PASS  E11 forged anchor: shape-check passes, hash-check fails (C strictly finer)
+   PASS  E12 poisoned lineage traced, excised; post-excision CID exact; 0 collateral
+   PASS  E13 as_of before first knowledge -> None (no interpolation/fabrication)
+   PASS  F1 auditability: cohort concept -> exact hash-verified sources
+   PASS  F2 canonicality live: 1000 ingest orders -> 1 CID
+   PASS  F3 gap-preservation: faithful says NOT exposed at month 20; hull says exposed (wrong)
+   PASS  F4 time-travel: valid-axis supersession + tx-axis 'what did we believe'
+   PASS  F5 tamper-evidence: mutated source re-anchors cohort; sibling untouched
+   PASS  F6 p95 retrieve+verify on cohort: sub-second (interactive)
+TOTAL: 21/21 PASS

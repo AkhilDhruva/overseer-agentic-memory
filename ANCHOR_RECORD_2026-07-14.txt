@@ -1,0 +1,35 @@
+EXTERNAL ANCHOR RECORD — The Provenance Spine, pre-§2-fix state
+================================================================
+Date (local):        2026-07-14
+Anchored by:         Agent A, on explicit author authorization (Akhil Reddy Gaddam)
+
+WHAT THIS ATTESTS
+A possession proof of the complete pre-edit state of the Provenance Spine artifact
+bundle (paper + engine + full verification campaign), BEFORE the §2 Related-Work
+fix was applied. The bundle's per-file hashes are committed in the preserved
+manifest below; this record + the OpenTimestamps proofs establish that this exact
+state existed no later than the attested calendar time.
+
+Key design fact anchored transitively: the transaction-time-excluded content
+anchor (the "semantic identity" property) is dated 2026-06-28 (v2 F2 fix) inside
+the bundle's VERSIONS.md / verification evidence logs, whose hashes are in the
+manifest.
+
+VALUES
+  Bundle manifest (preserved, byte-frozen subject of the stamp):
+    file:   MANIFEST.sha256.ANCHORED-2026-07-14
+    sha256: FE8E122DAED8C4CCF65AE64BC9C9465C7712FBADB174ED8609838C930E245A13
+  Research audit repo HEAD at anchor time:
+    d71582b  (repo: ..\..\Agent Memory Gatewaty\Research, branch main)
+  Engine: tkg_spine_v2.py v2.1  sha256 2bd6c2a3858c07255c37f2007ceeed12190f1e1e3dd132bf50817f3a95161ed0
+
+CONTEXT (why anchored now)
+  Portable Agent Memory (arXiv:2605.11032) v1 public: Sun, 10 May 2026 23:24:06 UTC.
+  A private git history is not an independent witness to itself (paper Limitation 7,
+  applied to this project). Anchor plan: (1) this pre-edit stamp; (2) re-anchor the
+  defended version at submission (Zenodo versioned DOI / arXiv timestamp).
+
+PROOFS
+  OpenTimestamps .ots files accompany this record and the preserved manifest.
+  To verify later:  ots verify <file>.ots        (needs the unmodified subject file)
+  To upgrade pending attestations after calendar aggregation:  ots upgrade <file>.ots

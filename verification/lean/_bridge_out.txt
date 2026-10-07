@@ -1,0 +1,13 @@
+  [ok] v1: model == json.dumps (81 codepoints)
+  [ok] v2: model == json.dumps (85 codepoints)
+  [ok] v3: model == json.dumps (87 codepoints)
+  [ok] v4: model == json.dumps (77 codepoints)
+  [ok] v5: model == json.dumps (67 codepoints)
+  [ok] v1: Lean #eval == python model
+  [ok] v2: Lean #eval == python model
+  [ok] v3: Lean #eval == python model
+  [ok] v4: Lean #eval == python model
+  [ok] v5: Lean #eval == python model
+  fuzz: 20,000 random (label, leaves) cases vs json.dumps -> ALL MATCH
+  Lean source contains no sorry/admit: True
+BRIDGE: PASS

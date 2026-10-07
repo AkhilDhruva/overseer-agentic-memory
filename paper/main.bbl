@@ -1,0 +1,218 @@
+\begin{thebibliography}{37}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Allen(1983)]{allen1983intervals}
+James~F. Allen.
+\newblock Maintaining knowledge about temporal intervals.
+\newblock \emph{Communications of the ACM}, 26\penalty0 (11):\penalty0 832--843, 1983.
+\newblock \doi{10.1145/182.358434}.
+
+\bibitem[Almeida and Shapiro(2024)]{almeida2024blocklace}
+Paulo~S{\'e}rgio Almeida and Ehud Shapiro.
+\newblock The blocklace: A byzantine-repelling and universal conflict-free replicated data type.
+\newblock \emph{arXiv preprint arXiv:2402.08068}, 2024.
+
+\bibitem[Amsterdamer et~al.(2011)Amsterdamer, Deutch, and Tannen]{amsterdamer2011aggregate}
+Yael Amsterdamer, Daniel Deutch, and Val Tannen.
+\newblock Provenance for aggregate queries.
+\newblock In \emph{Proc. 30th ACM SIGMOD-SIGACT-SIGART Symp. on Principles of Database Systems (PODS)}, pages 153--164, 2011.
+\newblock \doi{10.1145/1989284.1989302}.
+\newblock arXiv:1101.1110.
+
+\bibitem[{Borealis AI}(2026)]{desimple_data}
+{Borealis AI}.
+\newblock {DE-SimplE} temporal knowledge graph datasets ({ICEWS14}, {GDELT}).
+\newblock \url{https://github.com/BorealisAI/de-simple}, commit b06c5b00b41d29015507c44b5253fc43def3996d, 2026.
+\newblock Redistribution under CC BY-NC-SA 4.0; accessed 2026-06-29.
+
+\bibitem[Boschee et~al.(2015)Boschee, Lautenschlager, O'Brien, Shellman, Starz, and Ward]{icews_data}
+Elizabeth Boschee, Jennifer Lautenschlager, Sean O'Brien, Steve Shellman, James Starz, and Michael Ward.
+\newblock {ICEWS} coded event data.
+\newblock Harvard Dataverse, \url{https://doi.org/10.7910/DVN/28075}, 2015.
+
+\bibitem[Buneman et~al.(2001)Buneman, Khanna, and Tan]{buneman2001why}
+Peter Buneman, Sanjeev Khanna, and Wang-Chiew Tan.
+\newblock Why and where: A characterization of data provenance.
+\newblock In \emph{Proc. 8th Int. Conf. on Database Theory (ICDT)}, LNCS 1973, pages 316--330, 2001.
+\newblock \doi{10.1007/3-540-44503-X_20}.
+
+\bibitem[Cai et~al.(2024)Cai, Mao, Zhou, Long, Wu, and Lan]{cai2024survey}
+Li~Cai, Xin Mao, Yuhao Zhou, Zhaoguang Long, Changxu Wu, and Man Lan.
+\newblock A survey on temporal knowledge graph: Representation learning and applications.
+\newblock \emph{arXiv preprint arXiv:2403.04782}, 2024.
+
+\bibitem[Cai et~al.(2021)Cai, Janowicz, Yan, Zhu, and Mai]{cai2021time2box}
+Ling Cai, Krzysztof Janowicz, Bo~Yan, Rui Zhu, and Gengchen Mai.
+\newblock Time in a box: Advancing knowledge graph completion with temporal scopes.
+\newblock In \emph{Proc. 11th Knowledge Capture Conf. (K-CAP)}, 2021.
+\newblock arXiv:2111.06854.
+
+\bibitem[Chekol(2021)]{tecp2021}
+Melisachew~Wudage Chekol.
+\newblock Tensor decomposition for link prediction in temporal knowledge graphs.
+\newblock In \emph{Proc. 11th Knowledge Capture Conf. (K-CAP)}, pages 253--256, 2021.
+\newblock \doi{10.1145/3460210.3493558}.
+
+\bibitem[Chhikara et~al.(2025)Chhikara, Khant, Aryan, Singh, and Yadav]{chhikara2025mem0}
+Prateek Chhikara, Dev Khant, Saket Aryan, Taranjeet Singh, and Deshraj Yadav.
+\newblock Mem0: Building production-ready ai agents with scalable long-term memory.
+\newblock \emph{arXiv preprint arXiv:2504.19413}, 2025.
+
+\bibitem[Dasgupta et~al.(2018)Dasgupta, Ray, and Talukdar]{dasgupta2018hyte}
+Shib~Sankar Dasgupta, Swayambhu~Nath Ray, and Partha Talukdar.
+\newblock {HyTE}: Hyperplane-based temporally aware knowledge graph embedding.
+\newblock In \emph{Proc. 2018 Conf. on Empirical Methods in Natural Language Processing (EMNLP)}, pages 2001--2011, 2018.
+\newblock \doi{10.18653/v1/D18-1225}.
+
+\bibitem[{Datomic}(2026)]{datomic}
+{Datomic}.
+\newblock {Datomic}: an immutable, temporal database.
+\newblock \url{https://www.datomic.com}, 2026.
+\newblock Software, accessed 2026-06.
+
+\bibitem[Ding et~al.(2026)Ding, Nannapaneni, Liu, and Zhang]{ding2026alwayson}
+Tianyu Ding, Aditya Nannapaneni, Bingfan Liu, and Ling Zhang.
+\newblock Always-on agents: A survey of persistent memory, state, and governance in {LLM} agents.
+\newblock \emph{arXiv preprint arXiv:2606.30306}, 2026.
+
+\bibitem[{Engram}(2026)]{engram}
+{Engram}.
+\newblock {Engram}: Provable agent memory.
+\newblock \url{https://engram.to}, 2026.
+\newblock Open-source software (AGPL-3.0), accessed 2026-07-14.
+
+\bibitem[Gambette and Vialette(2007)]{gambette2007}
+Philippe Gambette and St\'ephane Vialette.
+\newblock On restrictions of balanced 2-interval graphs.
+\newblock In \emph{Workshop on Graph-Theoretic Concepts in Computer Science (WG)}, 2007.
+\newblock arXiv:0704.1571.
+
+\bibitem[Green et~al.(2007)Green, Karvounarakis, and Tannen]{green2007provenance}
+Todd~J. Green, Grigoris Karvounarakis, and Val Tannen.
+\newblock Provenance semirings.
+\newblock In \emph{Proc. 26th ACM SIGMOD-SIGACT-SIGART Symp. on Principles of Database Systems (PODS)}, pages 31--40, 2007.
+\newblock \doi{10.1145/1265530.1265535}.
+
+\bibitem[Halko et~al.(2011)Halko, Martinsson, and Tropp]{halko2011randomness}
+Nathan Halko, Per-Gunnar Martinsson, and Joel~A. Tropp.
+\newblock Finding structure with randomness: Probabilistic algorithms for constructing approximate matrix decompositions.
+\newblock \emph{SIAM Review}, 53\penalty0 (2):\penalty0 217--288, 2011.
+\newblock \doi{10.1137/090771806}.
+
+\bibitem[Hermelin et~al.(2022)Hermelin, Itzhaki, Molter, and Shabtay]{hermelin2022}
+Danny Hermelin, Yuval Itzhaki, Hendrik Molter, and Dvir Shabtay.
+\newblock Hardness of interval scheduling on unrelated machines.
+\newblock In \emph{Int. Symp. on Parameterized and Exact Computation (IPEC)}, 2022.
+\newblock arXiv:2206.12825.
+
+\bibitem[{IPFS / Protocol Labs}(2026)]{ipfs}
+{IPFS / Protocol Labs}.
+\newblock Merkle dags: content addressing and {CID}s.
+\newblock \url{https://docs.ipfs.tech/concepts/merkle-dag/}, 2026.
+\newblock Documentation, accessed 2026-06.
+
+\bibitem[{JUXT}(2026)]{xtdb}
+{JUXT}.
+\newblock {XTDB}: a bitemporal, immutable database.
+\newblock \url{https://xtdb.com}, 2026.
+\newblock Software, accessed 2026-06.
+
+\bibitem[Kleinberg and Tardos(2005)]{kleinberg2005algorithm}
+Jon Kleinberg and \'Eva Tardos.
+\newblock \emph{Algorithm Design}.
+\newblock Pearson/Addison-Wesley, 2005.
+
+\bibitem[Lacroix et~al.(2020)Lacroix, Obozinski, and Usunier]{lacroix2020tntcomplex}
+Timoth\'ee Lacroix, Guillaume Obozinski, and Nicolas Usunier.
+\newblock Tensor decompositions for temporal knowledge base completion.
+\newblock In \emph{Int. Conf. on Learning Representations (ICLR)}, 2020.
+\newblock arXiv:2004.04926.
+
+\bibitem[Li(2026)]{li2026astrolabe}
+Xinze Li.
+\newblock Astrolabe: A content-addressable hypergraph for semantic knowledge management.
+\newblock \emph{arXiv preprint arXiv:2604.10435}, 2026.
+
+\bibitem[Moreau and Missier(2013)]{provdm}
+Luc Moreau and Paolo Missier.
+\newblock {PROV-DM}: The {PROV} data model.
+\newblock W3C Recommendation, \url{https://www.w3.org/TR/prov-dm/}, 2013.
+
+\bibitem[{OmniBOR Working Group}(2026)]{omnibor}
+{OmniBOR Working Group}.
+\newblock {OmniBOR}: Reproducible identifiers and fine-grained build dependency tracking for software artifacts.
+\newblock \url{https://omnibor.io}, 2026.
+\newblock Specification, accessed 2026-06-30.
+
+\bibitem[Ouyang and Hou(2026)]{ouyang2026memlineage}
+Ciyan Ouyang and Rui Hou.
+\newblock {MemLineage}: Lineage-guided enforcement for {LLM} agent memory.
+\newblock \emph{arXiv preprint arXiv:2605.14421}, 2026.
+
+\bibitem[Rasmussen et~al.(2025)Rasmussen, Paliychuk, Beauvais, Ryan, and Chalef]{rasmussen2025zep}
+Preston Rasmussen, Pavlo Paliychuk, Travis Beauvais, Jack Ryan, and Daniel Chalef.
+\newblock Zep: A temporal knowledge graph architecture for agent memory.
+\newblock \emph{arXiv preprint arXiv:2501.13956}, 2025.
+
+\bibitem[Ravindran(2026)]{ravindran2026pam}
+Santhosh~Kumar Ravindran.
+\newblock Portable agent memory: A protocol for cryptographically-verified memory transfer across heterogeneous {AI} agents.
+\newblock \emph{arXiv preprint arXiv:2605.11032}, 2026.
+
+\bibitem[Sanju\'an et~al.(2020)Sanju\'an, P\"oyht\"ari, Teixeira, and Psaras]{sanjuan2020merklecrdt}
+H\'ector Sanju\'an, Samuli P\"oyht\"ari, Pedro Teixeira, and Ioannis Psaras.
+\newblock Merkle-crdts: Merkle-dags meet crdts.
+\newblock \emph{arXiv preprint arXiv:2004.00107}, 2020.
+
+\bibitem[Shapiro et~al.(2011)Shapiro, Pregui\c{c}a, Baquero, and Zawirski]{shapiro2011crdt}
+Marc Shapiro, Nuno Pregui\c{c}a, Carlos Baquero, and Marek Zawirski.
+\newblock Conflict-free replicated data types.
+\newblock In \emph{Proc. 13th Int. Symp. on Stabilization, Safety, and Security of Distributed Systems (SSS)}, LNCS 6976, pages 386--400, 2011.
+\newblock \doi{10.1007/978-3-642-24550-3_29}.
+
+\bibitem[{Source Network}(2026)]{defradb}
+{Source Network}.
+\newblock {DefraDB}: a peer-to-peer, content-addressed document database built on merkle-crdts.
+\newblock \url{https://github.com/sourcenetwork/defradb}, 2026.
+\newblock Software, accessed 2026-06.
+
+\bibitem[{TerminusDB}(2026)]{terminusdb}
+{TerminusDB}.
+\newblock {TerminusDB}: immutable, content-addressed, revision-controlled graph database.
+\newblock \url{https://terminusdb.com}, 2026.
+\newblock Software, accessed 2026-06.
+
+\bibitem[{The GDELT Project}(2026)]{gdelt_data}
+{The GDELT Project}.
+\newblock Global database of events, language, and tone ({GDELT}).
+\newblock \url{https://www.gdeltproject.org}, 2026.
+\newblock accessed 2026-06-29.
+
+\bibitem[van Bevern et~al.(2015)van Bevern, Mnich, Niedermeier, and Weller]{vanbevern2014}
+Ren\'e van Bevern, Matthias Mnich, Rolf Niedermeier, and Mathias Weller.
+\newblock Interval scheduling and colorful independent sets.
+\newblock \emph{Journal of Scheduling}, 18\penalty0 (5):\penalty0 449--469, 2015.
+\newblock arXiv:1402.0851.
+
+\bibitem[Wang et~al.(2018)Wang, Dinh, Lin, Xie, Zhang, Cai, Chen, Ooi, and Ruan]{wang2018forkbase}
+Sheng Wang, Tien Tuan~Anh Dinh, Qian Lin, Zhongle Xie, Meihui Zhang, Qingchao Cai, Gang Chen, Beng~Chin Ooi, and Pingcheng Ruan.
+\newblock Forkbase: An efficient storage engine for blockchain and forkable applications.
+\newblock \emph{Proc. VLDB Endowment}, 11\penalty0 (10):\penalty0 1137--1150, 2018.
+\newblock arXiv:1802.04949.
+
+\bibitem[Wang et~al.(2026)Wang, Zhang, Cai, Liu, Sun, Sun, Wu, Dong, Zheng, Yin, and Zhu]{wang2026traces}
+Yiqi Wang, Jiaqi Zhang, Taotao Cai, Zirui Liu, Qingqiang Sun, Zequn Sun, Zhangkai Wu, Manqing Dong, Mingkai Zheng, Xuefei Yin, and Yanming Zhu.
+\newblock From agent traces to trust: A survey of evidence tracing and execution provenance in {LLM} agents.
+\newblock \emph{arXiv preprint arXiv:2606.04990}, 2026.
+
+\bibitem[Xu(2026)]{atise_data}
+Chengjin Xu.
+\newblock {ATiSE} repository redistribution of the {HyTE} interval datasets ({YAGO11k}, {Wikidata12k}).
+\newblock \url{https://github.com/soledad921/ATISE}, commit 711e2136e10b54acbdd7a69ad7822837ce5c44c8, 2026.
+\newblock accessed 2026-07-02.
+
+\end{thebibliography}

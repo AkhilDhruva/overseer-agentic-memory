@@ -1,0 +1,27 @@
+
+=== T1  Reordering attack: CID invariant under >=1000 worst/random orders ===
+[PASS] T1 reordering-invariance :: 1700 orders/bracketings -> 1 distinct anchor(s); baseline matches=True
+
+=== T2  Poisoning: false facts remain traceable; removal re-anchors ancestors ===
+[PASS] T2 poisoning-traceable+removable :: poison_in_trace=True; remove_reanchors=True; poison_gone_after_remove=True; good_intact=True; unrelated_untouched=True
+
+=== T3  Replay/duplication: idempotent absorption, no state drift ===
+[PASS] T3 replay-idempotent :: anchor_stable_after_50_replays=True; self_join==root=True; union_idempotent=True; sig_dict 5->5; concept_dict 6->6
+
+=== T4  Schema drift: new relation/label types compose & anchor; no global re-index ===
+[PASS] T4 schema-drift-composes :: novel_label_composes=True; mixed_compose_ok=True; preexisting_anchor_unchanged=True; new_label_additive=True
+
+=== T5  Fuzzing: odd inputs to serialization/anchor path; no crash, deterministic ===
+[PASS] T5 fuzzing-no-crash-deterministic :: cases=21; crashes=[]; nondeterministic=[]; dup_dedup_to_1=True; empty_reproducible=True; huge_reproducible=True; nan_deterministic=True
+
+=== T6  Collision attempt: provenance forgery reduces to SHA-256 collision ===
+[PASS] T6 forgery-reduces-to-SHA256 :: anchor==sha256(canonical_bytes)=True; no_engine_collision_over_20000=True; tamper_flips_anchor=True; canonical_encoder_injective=True; ASSUMPTION=SHA-256 collision/preimage-resistant
+
+=== SUMMARY ===
+  PASS     T1 reordering-invariance
+  PASS     T2 poisoning-traceable+removable
+  PASS     T3 replay-idempotent
+  PASS     T4 schema-drift-composes
+  PASS     T5 fuzzing-no-crash-deterministic
+  PASS     T6 forgery-reduces-to-SHA256
+TOTAL: 6/6 PASS

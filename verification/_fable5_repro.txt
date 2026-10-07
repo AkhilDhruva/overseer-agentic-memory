@@ -1,0 +1,23 @@
+### CLEAN ROOM: purge all bytecode so stale .pyc cannot fake a green
+### compile gate: engine source MUST compile (catches truncation/syntax breakage)
+  tkg_spine_v2.py COMPILES
+  engine is bitemporal (Version has tx)
+### freeze hash (current artifact; cross-check against VERSIONS.md — v2 = 3a8bfc50)
+ARTIFACT_TREE_HASH: cddc12eea99542d6d3fdd0b427df823d17fa9f5e55db5b717324ca3ddc96809a
+### determinism gate (correctness lines must be identical; timing may differ)
+  determinism: PASS
+### Phase 1 code-to-claim probes
+
+  14/14 probes PASS
+### Phase 2 property tests
+......                                                                   [100%]
+6 passed in 6.72s
+### Phase 2 mutation sanity
+  tests are NON-VACUOUS (catch injected bugs) and pass on real code
+### Phase 5 ablations (-B load-bearing)
+ABLATIONS: -B PASS | -gap PASS | -bitemporal see Probe 4
+### headline numbers (this environment)
+   [PASS] A: rSVD near-optimal rank-k (Eckart-Young)   ratio=1.0048  (0.48% above optimal; exact only on clean low-rank data)
+          faithful == global optimum : 100.0%   (must be 100% if engine is faithful)
+          hull-identity strictly worse: 58.9%   mean loss 1.192x  max 3.597x
+DONE.

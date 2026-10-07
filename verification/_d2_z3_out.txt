@@ -1,0 +1,18 @@
+z3 4.16.0
+
+RESULTS
+  check1_sufficiency                         -> unsat
+  check2_distinguishing_given_assumption     -> unsat
+  check3_collision_is_satisfiable            -> sat
+  check4_unbounded_injectivity               -> sat
+
+VERDICT
+  sufficiency (order/bracketing/idempotence) machine-checked unsat-on-negation: True
+  distinguishing holds GIVEN injective-address assumption: True
+  collision satisfiable without the assumption (=> assumption is required): True
+  full unbounded injectivity closed by Z3 alone: False  (expected False — needs induction)
+  => T4 label: MEASURED (strong). The SUFFICIENCY fragment is mechanically valid, but
+     it is near-trivial (set-union is AC + addr is a function of the set), and the
+     DISTINGUISHING half rests on a cryptographic collision-resistance ASSUMPTION that
+     is not provable. No faithful unbounded unsat-on-negation of the FULL theorem exists,
+     so T4 is NOT labeled PROVEN.
