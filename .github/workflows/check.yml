@@ -1,0 +1,31 @@
+# Runs the two commands from the README on a fresh checkout, on three operating systems.
+# The Windows job checks out with Git for Windows' default line-ending conversion turned on,
+# which is the setting that used to break every hash.
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.11"]
+        include:
+          - os: ubuntu-latest
+            python: "3.12"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install numpy scipy pytest hypothesis z3-solver
+      - run: python checks/verify_manifest.py
+      - run: python checks/quickcheck.py
