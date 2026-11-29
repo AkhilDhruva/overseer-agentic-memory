@@ -1,6 +1,7 @@
 # Runs the two commands from the README on a fresh checkout, on three operating systems.
-# The Windows job checks out with Git for Windows' default line-ending conversion turned on,
-# which is the setting that used to break every hash.
+# Before they run, every job checks the files out a second time with line-ending conversion
+# switched on. That is the setting that used to break every hash; the .gitattributes file is
+# what keeps it from doing so now.
 name: check
 
 on:
@@ -22,8 +23,15 @@ jobs:
             python: "3.12"
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - name: Check the files out again with line-ending conversion switched on
+        shell: bash
+        run: |
+          git config core.autocrlf true
+          git config core.eol crlf
+          git rm -r -q --cached .
+          git reset -q --hard
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
       - run: pip install numpy scipy pytest hypothesis z3-solver
